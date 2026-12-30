@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'" />
+  <title>Water Reminder</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div id="stage">
+    <div class="hearts" aria-hidden="true">
+      <span class="heart h1">&#10084;</span>
+      <span class="heart h2">&#10084;</span>
+      <span class="heart h3">&#10084;</span>
+    </div>
+
+    <div id="bubble" class="bubble">
+      <p id="message">Hey love, sip some water for me?</p>
+      <div class="bubble-tail"></div>
+    </div>
+
+    <div id="cat-art" class="cat-art">
+      <svg viewBox="0 0 140 130" aria-hidden="true">
+        <ellipse class="cat-shadow" cx="70" cy="122" rx="38" ry="6" />
+
+        <path class="cat-tail" d="M103 98 C124 94 128 68 112 54" />
+
+        <path class="cat-body" d="M35 120 C29 82 46 58 70 58 C94 58 111 82 105 120 Z" />
+
+        <g class="cat-paws">
+          <circle cx="54" cy="99" r="8" />
+          <circle cx="86" cy="99" r="8" />
+        </g>
+
+        <g class="cat-mug">
+          <rect x="57" y="86" width="26" height="22" rx="5" />
+          <path class="mug-handle" d="M83 91 q9 0 9 8 q0 8 -9 8" />
+          <path class="mug-water" d="M60 93 q3.5 -3 7 0 q3.5 3 7 0 q3.5 -3 7 0" />
+        </g>
+
+        <g class="cat-head">
+          <path class="ear ear-left" d="M34 44 L23 18 L50 34 Z" />
+          <path class="ear-inner ear-left-inner" d="M34 39 L28 23 L45 33 Z" />
+          <path class="ear ear-right" d="M106 44 L117 18 L90 34 Z" />
+          <path class="ear-inner ear-right-inner" d="M106 39 L112 23 L95 33 Z" />
+
+          <circle class="head-shape" cx="70" cy="55" r="33" />
+
+          <circle class="blush blush-left" cx="47" cy="63" r="5.5" />
+          <circle class="blush blush-right" cx="93" cy="63" r="5.5" />
+
+          <g class="eyes">
+            <ellipse class="eye eye-left" cx="58" cy="52" rx="4.2" ry="6.5" />
+            <ellipse class="eye eye-right" cx="82" cy="52" rx="4.2" ry="6.5" />
+          </g>
+
+          <g class="whiskers">
+            <line x1="38" y1="60" x2="54" y2="62" />
+            <line x1="38" y1="68" x2="54" y2="68" />
+            <line x1="102" y1="60" x2="86" y2="62" />
+            <line x1="102" y1="68" x2="86" y2="68" />
+          </g>
+
+          <path class="nose" d="M67 63 L73 63 L70 68 Z" />
+          <path class="mouth" d="M64 70 Q70 76 76 70" />
+        </g>
+
+        <g class="sparkles">
+          <path class="sparkle s1" d="M18 32 L20 38 L26 40 L20 42 L18 48 L16 42 L10 40 L16 38 Z" />
+          <path class="sparkle s2" d="M122 28 L124 34 L130 36 L124 38 L122 44 L120 38 L114 36 L120 34 Z" />
+          <path class="sparkle s3" d="M70 6 L71.5 10 L75.5 11.5 L71.5 13 L70 17 L68.5 13 L64.5 11.5 L68.5 10 Z" />
+        </g>
+      </svg>
+    </div>
+
+    <div id="actions" class="actions">
+      <button id="drankBtn" class="btn btn-primary" type="button">
+        <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 2 C8 8 4 13 4 17a8 8 0 0 0 16 0c0-4-4-9-8-15Z" />
+        </svg>
+        I drank it
+      </button>
+      <button id="laterBtn" class="btn btn-secondary" type="button">Remind me later</button>
+    </div>
+  </div>
+
+  <script src="mascot.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
