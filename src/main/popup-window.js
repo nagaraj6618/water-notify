@@ -8,6 +8,20 @@ const MARGIN = 24;
 
 let popupWindow = null;
 
+// How many times in a row *this* reminder has been snoozed — drives which
+// mood (sad/pouty/angry) the cat leaves in if she clicks "later" again.
+// index.js resets this to 0 on "drank" and increments it on "later"; see
+// design-system.md "Mood variants (snooze escalation)".
+let snoozeCount = 0;
+
+function getSnoozeCount() {
+  return snoozeCount;
+}
+
+function setSnoozeCount(value) {
+  snoozeCount = value;
+}
+
 function getBottomRightPosition() {
   const display = screen.getDisplayNearestPoint(screen.getCursorScreenPoint());
   const { x, y, width, height } = display.workArea;
@@ -59,6 +73,7 @@ function revealPopup() {
   popupWindow.showInactive();
   popupWindow.webContents.send('popup:play-enter', {
     snoozeMinutes: config.snoozeMinutes,
+    snoozeCount,
   });
 }
 
@@ -81,4 +96,4 @@ function hidePopup() {
   }
 }
 
-module.exports = { showPopup, hidePopup };
+module.exports = { showPopup, hidePopup, getSnoozeCount, setSnoozeCount };

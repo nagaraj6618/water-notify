@@ -160,8 +160,8 @@ Two channels, both intentionally tiny:
 
 | Channel | Direction | Payload | Meaning |
 |---|---|---|---|
-| `popup:play-enter` | main → renderer | `{ snoozeMinutes }` today; will also carry `snoozeCount` (planned, Phase 2) | "You're now visible — play the entrance animation." Sent right after `showInactive()`. `snoozeMinutes` comes straight from `config.js` and is only used to set the "Remind me in N min" button label. `snoozeCount` (not yet sent) will be how many times *this* reminder has already been snoozed (0 = fresh reminder) — see "Mood variants" in `design-system.md`; it'll decide which mood `leave` plays if she clicks "later" again. |
-| `popup:action` | renderer → main | `'drank'` \| `'later'` | A button was clicked (after its own leave animation already finished in the renderer). Main hides the window and calls `scheduler.onDrank()` / `scheduler.onLater()` to reschedule the next popup. From Phase 2 on, main will also increment/reset a snooze counter here (see "Mascot state machine" below). |
+| `popup:play-enter` | main → renderer | `{ snoozeMinutes, snoozeCount }` | "You're now visible — play the entrance animation." Sent right after `showInactive()`. `snoozeMinutes` comes from `config.js`, used for the "Remind me in N min" button label. `snoozeCount` is how many times *this* reminder has already been snoozed (0 = fresh reminder) — `popup.js` maps it to a mood (0→sad, 1→pouty, 2+→angry) for if she clicks "later" again; see "Mood variants" in `design-system.md`. |
+| `popup:action` | renderer → main | `'drank'` \| `'later'` | A button was clicked (after its own leave animation already finished in the renderer). Main hides the window, increments/resets the snooze counter (`setSnoozeCount` in `popup-window.js`), and calls `scheduler.onDrank()` / `scheduler.onLater()` to reschedule the next popup. |
 
 Renderer-side, these are only reachable through `window.popupAPI`
 (`preload.js`): `onPlayEnter(callback)` and `sendAction(action)`. Nothing
@@ -180,11 +180,11 @@ const mascot = Mascot.create({ stageEl, signalEl });
 mascot.enter(onDone);   // play once, then auto-switches to idle
 mascot.idle();          // looping state, no callback
 mascot.happy(onDone);   // play once (bounce + sparkles)
-mascot.leave(onDone);   // play once (slide down + fade) — neutral mood
-mascot.leave(onDone, mood); // planned, Phase 2: mood is 'sad'|'pouty'|'angry',
-                             // applied as an extra class (e.g. `mood-sad`)
-                             // alongside `state-leave` — see "Mood variants"
-                             // in design-system.md. Only `leave` takes a mood;
+mascot.leave(onDone);        // play once (slide down + fade) — neutral mood
+mascot.leave(onDone, mood);  // mood is 'sad' | 'pouty' | 'angry', applied as
+                             // an extra class (e.g. `mood-sad`) alongside
+                             // `state-leave` — see "Mood variants" in
+                             // design-system.md. Only `leave` takes a mood;
                              // enter/idle/happy are unaffected.
 ```
 

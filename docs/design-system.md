@@ -122,43 +122,46 @@ Rules to keep this consistent when touching it:
   low opacity (0.35 max), so they read as atmosphere, not an active UI
   element.
 
-## Mood variants (snooze escalation) — planned for Phase 2
+## Mood variants (snooze escalation) — built
 
-When she clicks **"Remind me in 10 min"** instead of **"I drank it"**, the
-cat's `leave` animation should reflect how many times in a row she's snoozed
+When she clicks **"Remind me in N min"** instead of **"I drank it"**, the
+cat's `leave` animation reflects how many times in a row she's snoozed
 *this* reminder, so repeated snoozing has a visible (but still cute, never
 genuinely upset) reaction. Three mood levels, capped at the third:
 
 | Snooze # (this reminder) | Mood | Look |
 |---|---|---|
-| 1st | **Sad** | Eyebrows angle down, mouth is a small downward curve, ears droop slightly, tail hangs low instead of its usual sway. No tears — keep it wistful, not crying. |
-| 2nd | **Pouty** | Paws swap from resting-on-mug to crossed-over-chest, cheeks puff slightly, mouth flattens to a small pout line, ears flatten back a bit further than "sad." |
-| 3rd and beyond | **Angry** *(stays cute, not genuinely upset — see decision below)* | Same crossed paws as pouty, eyebrows sharply angled inward (classic "grumpy cat" V-shape), two tiny curled steam-puff shapes near the head (styled like the `sparkles` group, reused treatment, different shape/color), mouth a short firm line. Capped here — doesn't escalate further on a 4th+ snooze. |
+| 1st | **Sad** | Eyebrows angle down, mouth is a small downward curve, ears droop (22°), tail hangs low (24°) instead of its usual sway. No tears — keep it wistful, not crying. Holds for ~2.1s (slow double head-droop) before leaving. |
+| 2nd | **Pouty** | Paws swap from resting-on-mug to crossed-over-chest, cheeks puff (1.4×), mouth flattens to a pout line, ears flatten further than sad (34°). Holds for ~2.1s (a side-to-side "huff" shake) before leaving. |
+| 3rd and beyond | **Angry** *(stays cute, not genuinely upset — see decision below)* | Same crossed paws/puffed cheeks as pouty, eyebrows sharply angled inward (classic "grumpy cat" V-shape), two tiny curled steam-puff shapes near the head (reused `.sparkle`-style pop-in, but a different color — rose, not gold — so it never reads as the happy sparkles), mouth a short firm line. Capped here — doesn't escalate further on a 4th+ snooze. Holds for ~2.4s — a faster, bigger shake plus a slight scale-pulse, the longest and most visibly intense of the three — before leaving. |
 
-Implementation notes for when this is built:
+Each mood's hold duration was deliberately tuned up from an earlier first pass (it was a flat 0.45s for all three, same as the neutral "drank it" leave) — that was too quick to actually register which mood was showing. The "intensity" (ear/brow angle, shake amplitude, hold length) also escalates sad → pouty → angry on purpose, not just the pose — see the `cat-leave-sad` / `-pouty` / `-angry` keyframes in `popup.css`.
 
-- Needs new SVG pieces in `#cat-art`: two eyebrow paths (one per eye), a
-  second "paws-crossed" pose group (toggled via a mood class instead of the
-  current always-visible resting-paws group), and a small `steam-puff` group
-  (same opacity-0-by-default + pop-in treatment as `.sparkle`, but only for
-  the angry mood).
+Implementation:
+
+- New SVG pieces in `#cat-art` (`index.html`): an `.eyebrows` group (sad and
+  angry variants, both `opacity: 0` by default), a `.cat-paws-crossed` group
+  (swapped in for `.cat-paws` + `.cat-mug` in pouty/angry), a `.mouths`
+  group with `.mouth-neutral`/`.mouth-sad`/`.mouth-pouty`/`.mouth-angry`
+  (exactly one visible at a time, controlled by `popup.css`), and a
+  `.steam-puffs` group (angry only, same opacity-0-by-default + pop-in
+  treatment as `.sparkle`, different color so the two never look alike).
 - The mood only applies to the **leave** animation that plays right after a
-  "later" click — `enter`/`idle`/`happy` are unaffected. So this is a mood
-  *variant of* `leave`, not a 5th top-level state: e.g.
-  `mascot.leave({ mood })` where `mood` is `'neutral' | 'sad' | 'pouty' |
-  'angry'`, applied as an extra class (`mood-sad`, `mood-pouty`,
+  "later" click — `enter`/`idle`/`happy` are unaffected. It's a mood
+  *variant of* `leave`, not a 5th top-level state:
+  `mascot.leave(onDone, mood)` where `mood` is `undefined | 'sad' | 'pouty'
+  | 'angry'`, applied as an extra class (`mood-sad`, `mood-pouty`,
   `mood-angry`) alongside `state-leave` on `#stage`. `#cat-art`'s `leave`
   animation duration/signal stays the same regardless of mood — only the
-  pose/face differs.
-- **Where the snooze count lives:** owned by the main process (not the
-  renderer), since it's reminder-scheduling state. For now (Phase 2, before
-  `scheduler.js` exists) it's a simple counter in `popup-window.js`:
-  increments on a `'later'` action, resets to 0 on a `'drank'` action. Sent
-  to the renderer as part of the `popup:play-enter` payload (see
-  `architecture.md`) so the renderer knows which mood to play *if* she
-  clicks "later" again. Once Phase 3's `scheduler.js` exists, this counter
-  moves there as part of the real reminder state — `popup-window.js` should
-  stop owning it at that point.
+  pose/face differs (see `popup.css`'s `#stage.mood-*` rules).
+- **Where the snooze count lives:** `popup-window.js` (main process) —
+  `getSnoozeCount()` / `setSnoozeCount()`. `index.js`'s `popup:action`
+  handler increments it on `'later'`, resets it to 0 on `'drank'`. Sent to
+  the renderer as `snoozeCount` in the `popup:play-enter` payload (see
+  `architecture.md`); `popup.js` maps it to a mood (0→sad, 1→pouty, 2+→angry)
+  only at the moment she clicks "later" again. If Phase 3's `scheduler.js`
+  rewrite takes over full reminder state, this counter should move there and
+  `popup-window.js` should stop owning it.
 - Mood resets to neutral only when she clicks **"I drank it"** — consecutive
   snoozed reminders keep escalating (sad → pouty → angry) rather than each
   new hourly reminder starting fresh. This was a deliberate choice: the
