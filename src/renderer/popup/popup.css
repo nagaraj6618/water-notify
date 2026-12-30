@@ -164,8 +164,15 @@ body {
 
 .cat-tail,
 .cat-body,
-.cat-paws circle {
+.cat-paws circle,
+.cat-paws-crossed ellipse {
   fill: var(--tan);
+}
+
+/* Crossed-paws pose (pouty/angry moods) replaces the resting paws + mug —
+   see the mood rules further down. Hidden by default. */
+.cat-paws-crossed {
+  opacity: 0;
 }
 
 .cat-tail {
@@ -211,6 +218,12 @@ body {
   stroke-width: 1.5;
 }
 
+.ear,
+.ear-inner {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+}
+
 .ear {
   fill: var(--terracotta);
 }
@@ -222,6 +235,19 @@ body {
 .blush {
   fill: var(--rose);
   opacity: 0.55;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Hidden except during the sad / angry snooze moods — see the mood rules
+   further down. */
+.eyebrow {
+  fill: none;
+  stroke: var(--plum);
+  stroke-opacity: 0.75;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  opacity: 0;
 }
 
 .eye {
@@ -245,12 +271,19 @@ body {
   fill: var(--terracotta);
 }
 
+/* Exactly one .mouth-* is visible at a time (see mouths group in
+   index.html) — default is neutral; mood rules further down swap it. */
 .mouth {
   fill: none;
   stroke: var(--plum);
   stroke-opacity: 0.5;
   stroke-width: 1.5;
   stroke-linecap: round;
+  opacity: 0;
+}
+
+.mouth-neutral {
+  opacity: 1;
 }
 
 .sparkle {
@@ -266,6 +299,19 @@ body {
 
 .sparkle.s3 {
   animation-delay: 0.3s;
+}
+
+/* Angry mood only — a different color/shape from the happy sparkles so the
+   two moods never look alike. */
+.steam-puff {
+  fill: var(--rose-light);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: bottom center;
+}
+
+.steam-puff.sp2 {
+  animation-delay: 0.12s;
 }
 
 /* ---------- Actions ---------- */
@@ -481,6 +527,254 @@ body {
     opacity: 1;
   }
   to {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+}
+
+/* --- leave moods: how many times in a row this reminder's been snoozed.
+   Only apply alongside state-leave (mascot.js adds mood-* only on leave) —
+   see design-system.md "Mood variants (snooze escalation)". Each mood
+   swaps the mouth and/or paw pose; the cat-leave slide/fade above still
+   plays underneath exactly as in the neutral case. --- */
+
+/* 1st snooze: wistful, not crying — droopy ears + tail, downturned brows. */
+#stage.mood-sad .mouth-neutral {
+  opacity: 0;
+}
+
+#stage.mood-sad .mouth-sad {
+  opacity: 1;
+}
+
+#stage.mood-sad .eyebrow-left-sad,
+#stage.mood-sad .eyebrow-right-sad {
+  opacity: 1;
+}
+
+#stage.mood-sad .ear-left,
+#stage.mood-sad .ear-left-inner {
+  transform: rotate(-22deg);
+}
+
+#stage.mood-sad .ear-right,
+#stage.mood-sad .ear-right-inner {
+  transform: rotate(22deg);
+}
+
+#stage.mood-sad .cat-tail {
+  transform: rotate(24deg);
+}
+
+/* 2nd snooze: paws crossed, cheeks puffed, flat pout — still cute. */
+#stage.mood-pouty .cat-paws,
+#stage.mood-pouty .cat-mug,
+#stage.mood-angry .cat-paws,
+#stage.mood-angry .cat-mug {
+  opacity: 0;
+}
+
+#stage.mood-pouty .cat-paws-crossed,
+#stage.mood-angry .cat-paws-crossed {
+  opacity: 1;
+}
+
+#stage.mood-pouty .blush,
+#stage.mood-angry .blush {
+  transform: scale(1.4);
+}
+
+#stage.mood-pouty .mouth-neutral,
+#stage.mood-angry .mouth-neutral {
+  opacity: 0;
+}
+
+#stage.mood-pouty .mouth-pouty {
+  opacity: 1;
+}
+
+#stage.mood-pouty .ear-left,
+#stage.mood-pouty .ear-left-inner,
+#stage.mood-angry .ear-left,
+#stage.mood-angry .ear-left-inner {
+  transform: rotate(-34deg);
+}
+
+#stage.mood-pouty .ear-right,
+#stage.mood-pouty .ear-right-inner,
+#stage.mood-angry .ear-right,
+#stage.mood-angry .ear-right-inner {
+  transform: rotate(34deg);
+}
+
+/* 3rd+ snooze (capped here): same crossed-paws/puffed-cheeks as pouty,
+   plus angry brows, a firmer mouth, and two little steam puffs. */
+#stage.mood-angry .mouth-angry {
+  opacity: 1;
+}
+
+#stage.mood-angry .eyebrow-left-angry,
+#stage.mood-angry .eyebrow-right-angry {
+  opacity: 1;
+}
+
+#stage.mood-angry .steam-puff {
+  animation: steam-pop 0.6s ease 3;
+}
+
+@keyframes steam-pop {
+  0% {
+    transform: scale(0.4) translateY(4px);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1) translateY(-6px);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.7) translateY(-14px);
+    opacity: 0;
+  }
+}
+
+/* --- Mood leaves hold the expression for a couple of seconds before
+   sliding away (plain cat-leave above is instant, used only for the
+   neutral "drank it" case) — otherwise the mood barely registers. Each
+   mood also gets its own small gesture during the hold, so the escalation
+   actually reads as more intense, not just a different static face.
+   Overriding selector needs state-leave *and* mood-* together so it beats
+   the plain #stage.state-leave #cat-art rule regardless of source order. */
+
+#stage.state-leave.mood-sad #cat-art {
+  animation: cat-leave-sad 2.1s ease forwards;
+}
+
+#stage.state-leave.mood-sad #bubble,
+#stage.state-leave.mood-pouty #bubble {
+  animation: bubble-leave-hold 2.1s ease forwards;
+}
+
+#stage.state-leave.mood-pouty #cat-art {
+  animation: cat-leave-pouty 2.1s ease forwards;
+}
+
+#stage.state-leave.mood-angry #cat-art {
+  animation: cat-leave-angry 2.4s ease forwards;
+}
+
+#stage.state-leave.mood-angry #bubble {
+  animation: bubble-leave-hold 2.4s ease forwards;
+}
+
+/* Slow, heavy head-droop (bob down twice) while sad, then slides away. */
+@keyframes cat-leave-sad {
+  0%,
+  8% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  18% {
+    transform: translateY(5px) scale(1);
+    opacity: 1;
+  }
+  28% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  38% {
+    transform: translateY(5px) scale(1);
+    opacity: 1;
+  }
+  48%,
+  72% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(60px) scale(0.85);
+    opacity: 0;
+  }
+}
+
+/* A little side-to-side "huff" while pouting, then slides away. */
+@keyframes cat-leave-pouty {
+  0%,
+  6% {
+    transform: translateX(0) scale(1);
+    opacity: 1;
+  }
+  16% {
+    transform: translateX(-5px) scale(1);
+    opacity: 1;
+  }
+  26% {
+    transform: translateX(5px) scale(1);
+    opacity: 1;
+  }
+  36% {
+    transform: translateX(-3px) scale(1);
+    opacity: 1;
+  }
+  46%,
+  72% {
+    transform: translateX(0) translateY(0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(60px) scale(0.85);
+    opacity: 0;
+  }
+}
+
+/* Faster, bigger shake + a puffed-up scale pulse — the most visibly
+   intense of the three — then slides away. Longest hold of the three. */
+@keyframes cat-leave-angry {
+  0%,
+  4% {
+    transform: translateX(0) scale(1);
+    opacity: 1;
+  }
+  10% {
+    transform: translateX(-6px) scale(1.06);
+    opacity: 1;
+  }
+  16% {
+    transform: translateX(6px) scale(1.06);
+    opacity: 1;
+  }
+  22% {
+    transform: translateX(-6px) scale(1.06);
+    opacity: 1;
+  }
+  28% {
+    transform: translateX(6px) scale(1.06);
+    opacity: 1;
+  }
+  36% {
+    transform: translateX(-3px) scale(1.02);
+    opacity: 1;
+  }
+  44%,
+  75% {
+    transform: translateX(0) translateY(0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(60px) scale(0.85);
+    opacity: 0;
+  }
+}
+
+/* Shared by all three moods' bubble: stays fully visible through the hold
+   (percentages auto-scale to whichever duration above is set), then fades
+   right at the end, in step with the cat. */
+@keyframes bubble-leave-hold {
+  0%,
+  70% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  100% {
     transform: translateY(10px);
     opacity: 0;
   }

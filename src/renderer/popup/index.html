@@ -38,6 +38,13 @@
           <path class="mug-water" d="M60 93 q3.5 -3 7 0 q3.5 3 7 0 q3.5 -3 7 0" />
         </g>
 
+        <!-- Shown instead of cat-paws + cat-mug for the pouty/angry snooze
+             moods — see design-system.md "Mood variants". -->
+        <g class="cat-paws-crossed">
+          <ellipse cx="62" cy="98" rx="13" ry="7.5" transform="rotate(-20 62 98)" />
+          <ellipse cx="78" cy="98" rx="13" ry="7.5" transform="rotate(20 78 98)" />
+        </g>
+
         <g class="cat-head">
           <path class="ear ear-left" d="M34 44 L23 18 L50 34 Z" />
           <path class="ear-inner ear-left-inner" d="M34 39 L28 23 L45 33 Z" />
@@ -48,6 +55,14 @@
 
           <circle class="blush blush-left" cx="47" cy="63" r="5.5" />
           <circle class="blush blush-right" cx="93" cy="63" r="5.5" />
+
+          <!-- Hidden except during sad (slanted-down) / angry (sharp V) moods. -->
+          <g class="eyebrows">
+            <path class="eyebrow eyebrow-left-sad" d="M48 46 Q58 43 66 49" />
+            <path class="eyebrow eyebrow-right-sad" d="M74 49 Q82 43 92 46" />
+            <path class="eyebrow eyebrow-left-angry" d="M47 50 L66 42" />
+            <path class="eyebrow eyebrow-right-angry" d="M74 42 L93 50" />
+          </g>
 
           <g class="eyes">
             <ellipse class="eye eye-left" cx="58" cy="52" rx="4.2" ry="6.5" />
@@ -62,13 +77,26 @@
           </g>
 
           <path class="nose" d="M67 63 L73 63 L70 68 Z" />
-          <path class="mouth" d="M64 70 Q70 76 76 70" />
+
+          <!-- Exactly one of these is visible at a time (see popup.css). -->
+          <g class="mouths">
+            <path class="mouth mouth-neutral" d="M64 70 Q70 76 76 70" />
+            <path class="mouth mouth-sad" d="M64 74 Q70 69 76 74" />
+            <path class="mouth mouth-pouty" d="M66 72 L74 72" />
+            <path class="mouth mouth-angry" d="M64 72 L69 69 L74 72" />
+          </g>
         </g>
 
         <g class="sparkles">
           <path class="sparkle s1" d="M18 32 L20 38 L26 40 L20 42 L18 48 L16 42 L10 40 L16 38 Z" />
           <path class="sparkle s2" d="M122 28 L124 34 L130 36 L124 38 L122 44 L120 38 L114 36 L120 34 Z" />
           <path class="sparkle s3" d="M70 6 L71.5 10 L75.5 11.5 L71.5 13 L70 17 L68.5 13 L64.5 11.5 L68.5 10 Z" />
+        </g>
+
+        <!-- Angry mood only. -->
+        <g class="steam-puffs">
+          <path class="steam-puff sp1" d="M24 24 Q28 18 24 12 Q30 15 28 21 Q33 17 31 25 Q27 27 24 24 Z" />
+          <path class="steam-puff sp2" d="M116 24 Q120 18 116 12 Q122 15 120 21 Q125 17 123 25 Q119 27 116 24 Z" />
         </g>
       </svg>
     </div>

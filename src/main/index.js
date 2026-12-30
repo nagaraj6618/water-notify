@@ -1,6 +1,6 @@
 const { app, Tray, Menu, ipcMain } = require('electron');
 const { createDotIcon } = require('./tray-icon');
-const { showPopup, hidePopup } = require('./popup-window');
+const { showPopup, hidePopup, getSnoozeCount, setSnoozeCount } = require('./popup-window');
 const scheduler = require('./scheduler');
 
 // Only one copy should ever run, since she'd otherwise get doubled-up reminders.
@@ -53,8 +53,10 @@ app.on('window-all-closed', (event) => {
 ipcMain.on('popup:action', (_event, action) => {
   hidePopup();
   if (action === 'drank') {
+    setSnoozeCount(0);
     scheduler.onDrank();
   } else if (action === 'later') {
+    setSnoozeCount(getSnoozeCount() + 1);
     scheduler.onLater();
   }
 });

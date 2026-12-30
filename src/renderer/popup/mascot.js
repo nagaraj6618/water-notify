@@ -8,16 +8,24 @@
 // have a matching duration, since that's what onDone() waits for.
 //
 // Usage: const mascot = Mascot.create({ stageEl, signalEl: catArtEl });
-//        mascot.enter(); mascot.idle(); mascot.happy(); mascot.leave();
+//        mascot.enter(); mascot.idle(); mascot.happy();
+//        mascot.leave(onDone);              // neutral leave
+//        mascot.leave(onDone, 'sad');       // mood variant — see
+//        mascot.leave(onDone, 'pouty');     // design-system.md "Mood
+//        mascot.leave(onDone, 'angry');     // variants (snooze escalation)"
 (function (global) {
   const STATES = ['state-enter', 'state-idle', 'state-happy', 'state-leave'];
+  const MOODS = ['mood-sad', 'mood-pouty', 'mood-angry'];
 
   function create({ stageEl, signalEl }) {
-    function setState(state) {
-      stageEl.classList.remove(...STATES);
+    function setState(state, mood) {
+      stageEl.classList.remove(...STATES, ...MOODS);
       // Reflow so re-adding the same class still restarts its CSS animation.
       void stageEl.offsetWidth;
       stageEl.classList.add(state);
+      if (mood) {
+        stageEl.classList.add(`mood-${mood}`);
+      }
     }
 
     function onceAnimationEnds(callback) {
@@ -44,8 +52,8 @@
         setState('state-happy');
         onceAnimationEnds(() => onDone && onDone());
       },
-      leave(onDone) {
-        setState('state-leave');
+      leave(onDone, mood) {
+        setState('state-leave', mood);
         onceAnimationEnds(() => onDone && onDone());
       },
     };

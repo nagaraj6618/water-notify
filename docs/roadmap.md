@@ -22,15 +22,20 @@ the full plan this was approved from.
       `nextDueAt`, no quiet hours, no sleep/wake handling yet — see
       `architecture.md` → "Config & minimal scheduler" for exactly what's
       still missing before this becomes the real Phase 3 scheduler.
-- [ ] **Phase 2 — Messages + button interactions.**
-      `src/main/messages.js` (her nickname + love-message list), message
-      rotation into the bubble, the ~45s auto-dismiss-if-ignored behavior
-      from the storyboard, and the **snooze mood escalation**: clicking
-      "Remind me in 10 min" plays a sad / pouty / angry (capped, still cute)
-      `leave` mood depending on how many times in a row this reminder's been
-      snoozed, resetting only when she clicks "I drank it" — full spec in
+- [x] **Pulled forward from Phase 2 — snooze mood escalation.**
+      Clicking "Remind me in N min" now plays a sad (1st snooze) / pouty
+      (2nd) / angry (3rd+, capped, still cute — crossed paws, steam puffs,
+      never genuinely sulky) `leave` mood, tracked via a `snoozeCount` in
+      `popup-window.js` that resets only on "I drank it." Verified end to
+      end by driving real clicks through the real IPC path (not just
+      visually): each click produced the correct `mood-*` class, and the
+      counter correctly hit 0 after "drank." Full spec in
       `design-system.md` → "Mood variants (snooze escalation)" and
       `architecture.md` → "Mascot state machine" / "IPC contract".
+- [ ] **Phase 2 — Messages + remaining button interactions.**
+      `src/main/messages.js` (her nickname + love-message list), message
+      rotation into the bubble, the ~45s auto-dismiss-if-ignored behavior
+      from the storyboard.
 - [ ] **Phase 3 — Real scheduler + tray menu.**
       Rewrite `src/main/scheduler.js` (the minimal version above gets
       replaced, not extended) to add: persisted `nextDueAt` that survives
